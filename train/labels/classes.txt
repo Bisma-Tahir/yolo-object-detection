@@ -1,0 +1,418 @@
+# Class 9: Introduction to Assembly Language Structure
+
+## (.model, .data, .code)
+
+Assembly language program different sections mein divide hota hai.
+
+### 1. `.model`
+
+Program ka memory model define karta hai.
+
+```asm
+.model small
+```
+
+`small` ka matlab:
+
+* 1 code segment
+* 1 data segment
+
+---
+
+### 2. `.data`
+
+Variables yahan declare hote hain.
+
+```asm
+.data
+num1 db 5
+msg db 'Hello$'
+```
+
+* `db` = Define Byte
+* `$` string ka end show karta hai
+
+---
+
+### 3. `.code`
+
+Program instructions yahan likhi jati hain.
+
+```asm
+.code
+main proc
+```
+
+---
+
+## Complete Simple Structure
+
+```asm
+.model small
+.stack 100h
+
+.data
+msg db 'Hello World$'
+
+.code
+main proc
+
+mov ax, @data
+mov ds, ax
+
+mov ah, 09h
+lea dx, msg
+int 21h
+
+mov ah, 4ch
+int 21h
+
+main endp
+end main
+```
+
+---
+
+## Explanation
+
+* `mov ax, @data` → data segment load karta hai
+* `mov ds, ax` → DS register set karta hai
+* `ah = 09h` → string print function
+* `int 21h` → DOS interrupt
+* `4ch` → program terminate
+
+---
+
+# Class 10: Writing Simple Assembly Programs
+
+## Example: Add Two Numbers
+
+```asm
+.model small
+.stack 100h
+
+.data
+num1 db 2
+num2 db 3
+result db ?
+
+.code
+main proc
+
+mov ax, @data
+mov ds, ax
+
+mov al, num1
+add al, num2
+
+mov result, al
+
+mov ah, 4ch
+int 21h
+
+main endp
+end main
+```
+
+---
+
+## Explanation
+
+* `mov al, num1` → num1 AL register mein
+* `add al, num2` → addition
+* `result` mein answer store
+
+---
+
+# Class 11: Looping & Conditional Structures
+
+## Loop
+
+Repeated work karne ke liye use hota hai.
+
+### Example
+
+```asm
+mov cx, 5
+
+again:
+mov ah, 02h
+mov dl, '*'
+int 21h
+
+loop again
+```
+
+---
+
+## Explanation
+
+* `cx` loop counter hai
+* `loop again` CX ko 1 decrease karta hai
+* Jab CX = 0 ho jaye loop stop
+
+Output:
+
+```text
+*****
+```
+
+---
+
+# Conditional Statements
+
+## Example: Compare Two Numbers
+
+```asm
+mov al, 5
+mov bl, 3
+
+cmp al, bl
+jg greater
+
+greater:
+mov dl, 'G'
+mov ah, 02h
+int 21h
+```
+
+---
+
+## Explanation
+
+* `cmp` compare karta hai
+* `jg` = Jump if Greater
+
+---
+
+# Class 12: Procedures – CALL and RET
+
+Procedure ek mini-function hoti hai.
+
+## Example
+
+```asm
+.model small
+.stack 100h
+
+.code
+main proc
+
+call display
+
+mov ah, 4ch
+int 21h
+
+main endp
+
+display proc
+
+mov dl, 'A'
+mov ah, 02h
+int 21h
+
+ret
+
+display endp
+end main
+```
+
+---
+
+## Explanation
+
+* `call display` → procedure call
+* `ret` → wapas main program mein
+
+---
+
+# Class 13: Arrays in Assembly
+
+Array same type data collection hota hai.
+
+## Example
+
+```asm
+.data
+arr db 1,2,3,4,5
+```
+
+---
+
+## Access Array
+
+```asm
+mov si, 0
+mov al, arr[si]
+```
+
+---
+
+## Example Program
+
+```asm
+.model small
+.stack 100h
+
+.data
+arr db 1,2,3
+
+.code
+main proc
+
+mov ax, @data
+mov ds, ax
+
+mov si, 0
+mov al, arr[si]
+
+mov ah, 4ch
+int 21h
+
+main endp
+end main
+```
+
+---
+
+# Class 14: String Handling Instructions
+
+Strings handle karne ke special instructions hotay hain.
+
+## Common Instructions
+
+| Instruction | Work             |
+| ----------- | ---------------- |
+| MOVSB       | byte copy        |
+| MOVSW       | word copy        |
+| LODSB       | load string byte |
+| STOSB       | store byte       |
+
+---
+
+## Example
+
+```asm
+cld
+mov si, offset str1
+mov di, offset str2
+mov cx, 5
+rep movsb
+```
+
+---
+
+## Explanation
+
+* `SI` → source
+* `DI` → destination
+* `CX` → number of bytes
+* `rep movsb` repeat copy
+
+---
+
+# Class 15: Stack Implementation & Recursion Concept
+
+## Stack
+
+LIFO structure:
+Last In First Out
+
+## Important Instructions
+
+| Instruction | Work        |
+| ----------- | ----------- |
+| PUSH        | data insert |
+| POP         | data remove |
+
+---
+
+## Example
+
+```asm
+mov ax, 5
+push ax
+
+pop bx
+```
+
+---
+
+## Explanation
+
+* AX stack mein gaya
+* phir BX mein aa gaya
+
+---
+
+# Recursion Concept
+
+Function khud ko call kare.
+
+## Simple Idea
+
+```text
+Function → khud ko call kare → repeat until condition
+```
+
+Assembly mein recursion CALL instruction aur stack use karta hai.
+
+---
+
+# Class 16: Complete Program Development & Debugging
+
+## Program Development Steps
+
+1. Problem samjho
+2. Algorithm banao
+3. Code likho
+4. Assemble karo
+5. Run karo
+6. Errors fix karo
+
+---
+
+# Types of Errors
+
+| Error Type    | Meaning           |
+| ------------- | ----------------- |
+| Syntax Error  | wrong instruction |
+| Logical Error | wrong output      |
+| Runtime Error | execution problem |
+
+---
+
+# Debugging
+
+Program errors find aur fix karna debugging kehlata hai.
+
+## Example
+
+Wrong:
+
+```asm
+mov al 5
+```
+
+Correct:
+
+```asm
+mov al, 5
+```
+
+---
+
+# Important Instructions Summary
+
+| Instruction | Meaning           |
+| ----------- | ----------------- |
+| MOV         | data move         |
+| ADD         | addition          |
+| SUB         | subtraction       |
+| CMP         | compare           |
+| JMP         | jump              |
+| LOOP        | repeat            |
+| CALL        | procedure call    |
+| RET         | return            |
+| PUSH        | insert into stack |
+| POP         | remove from stack |

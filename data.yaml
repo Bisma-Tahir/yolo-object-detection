@@ -1,0 +1,7 @@
+
+path: 'C:/Users/Hp/Desktop/Final project of sir KB/yolo_dataset'
+train: images/train
+val: images/val
+
+nc: 1
+names: ['Rose']
